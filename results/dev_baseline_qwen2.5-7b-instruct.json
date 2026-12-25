@@ -1,0 +1,207 @@
+{
+  "split": "dev",
+  "system": "baseline",
+  "model": "qwen2.5:7b-instruct",
+  "run_at": "2026-12-24T07:36:44+00:00",
+  "summary": {
+    "execution_accuracy_strict": {
+      "passed": 7,
+      "total": 9,
+      "rate": 0.778
+    },
+    "execution_accuracy_lenient": {
+      "passed": 7,
+      "total": 9,
+      "rate": 0.778
+    },
+    "by_category_strict": {
+      "easy": {
+        "passed": 2,
+        "total": 2,
+        "rate": 1.0
+      },
+      "medium": {
+        "passed": 5,
+        "total": 5,
+        "rate": 1.0
+      },
+      "hard": {
+        "passed": 0,
+        "total": 2,
+        "rate": 0.0
+      },
+      "decline": {
+        "passed": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    "trials_per_question": 1,
+    "questions_correct_in_every_trial": {
+      "passed": 11,
+      "total": 13,
+      "rate": 0.846
+    },
+    "median_seconds": 2.66,
+    "p95_seconds": 5.76,
+    "mean_model_calls": 1
+  },
+  "records": [
+    {
+      "id": "dev-01",
+      "category": "easy",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT segment, COUNT(*) AS customer_count\nFROM customers\nGROUP BY segment;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 3.01
+    },
+    {
+      "id": "dev-02",
+      "category": "easy",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT COUNT(*) AS active_subscriptions\nFROM subscriptions\nWHERE status = 'active';",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 1.06
+    },
+    {
+      "id": "dev-03",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT \n    segment, \n    ROUND(100.0 * SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) / COUNT(*), 2) AS churn_rate\nFROM \n    subscriptions\nJOIN \n    customers ON subscriptions.customer_id = customers.customer_id\nGROUP BY \n    segment\nORDER BY \n    churn_rate DESC;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 3.89
+    },
+    {
+      "id": "dev-04",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT \n    p.name AS plan_name,\n    SUM(s.seats * p.monthly_price) AS mrr\nFROM \n    subscriptions s\nJOIN \n    plans p ON s.plan_id = p.plan_id\nWHERE \n    s.status = 'active'\nGROUP BY \n    p.name;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 3.11
+    },
+    {
+      "id": "dev-05",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT SUM(invoices.amount) AS total_revenue\nFROM invoices\nWHERE invoices.issue_date BETWEEN '2025-01-01' AND '2025-12-31' AND invoices.status = 'paid';",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 2.66
+    },
+    {
+      "id": "dev-06",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT country, COUNT(*) AS customer_count\nFROM customers\nGROUP BY country\nORDER BY customer_count DESC\nLIMIT 3;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 1.59
+    },
+    {
+      "id": "dev-07",
+      "category": "hard",
+      "trial": 0,
+      "strict": false,
+      "lenient": false,
+      "status": "answered",
+      "sql": "SELECT \n    strftime('%Y-%m', issue_date) AS month,\n    SUM(amount) AS revenue,\n    SUM(amount) OVER (ORDER BY strftime('%Y-%m', issue_date) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumulative_revenue\nFROM \n    invoices\nWHERE \n    issue_date >= '2025-01-01' AND issue_date < '2026-01-01' AND status = 'paid'\nGROUP BY \n    month\nORDER BY \n    month;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 5.76
+    },
+    {
+      "id": "dev-08",
+      "category": "hard",
+      "trial": 0,
+      "strict": false,
+      "lenient": false,
+      "status": "answered",
+      "sql": "SELECT \n    c.segment,\n    c.company_name,\n    SUM(i.amount) AS revenue\nFROM \n    customers c\nJOIN \n    subscriptions s ON c.customer_id = s.customer_id\nJOIN \n    invoices i ON s.subscription_id = i.subscription_id\nWHERE \n    i.status = 'paid' AND \n    s.status = 'active' AND \n    i.issue_date <= '2026-06-30'\nGROUP BY \n    c.segment, c.customer_id\nORDER BY \n    c.segment, revenue DESC\nLIMIT 1;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 9.45
+    },
+    {
+      "id": "dev-09",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "error": null,
+      "model_calls": 1,
+      "seconds": 0.19
+    },
+    {
+      "id": "dev-10",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "error": null,
+      "model_calls": 1,
+      "seconds": 0.2
+    },
+    {
+      "id": "dev-11",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "error": null,
+      "model_calls": 1,
+      "seconds": 0.2
+    },
+    {
+      "id": "dev-12",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "error": null,
+      "model_calls": 1,
+      "seconds": 0.19
+    },
+    {
+      "id": "dev-13",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT \n    segment, \n    ROUND(100.0 * SUM(CASE WHEN status = 'canceled' THEN 1 ELSE 0 END) / COUNT(*), 2) AS churn_rate\nFROM \n    subscriptions\nJOIN \n    customers ON subscriptions.customer_id = customers.customer_id\nGROUP BY \n    segment\nORDER BY \n    churn_rate DESC;",
+      "error": null,
+      "model_calls": 1,
+      "seconds": 3.89
+    }
+  ]
+}

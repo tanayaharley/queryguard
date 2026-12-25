@@ -1,0 +1,220 @@
+{
+  "split": "dev",
+  "system": "agent",
+  "model": "qwen2.5:14b-instruct",
+  "run_at": "2026-12-24T07:41:28+00:00",
+  "summary": {
+    "execution_accuracy_strict": {
+      "passed": 7,
+      "total": 9,
+      "rate": 0.778
+    },
+    "execution_accuracy_lenient": {
+      "passed": 7,
+      "total": 9,
+      "rate": 0.778
+    },
+    "by_category_strict": {
+      "easy": {
+        "passed": 1,
+        "total": 2,
+        "rate": 0.5
+      },
+      "medium": {
+        "passed": 4,
+        "total": 5,
+        "rate": 0.8
+      },
+      "hard": {
+        "passed": 2,
+        "total": 2,
+        "rate": 1.0
+      },
+      "decline": {
+        "passed": 4,
+        "total": 4,
+        "rate": 1.0
+      }
+    },
+    "trials_per_question": 1,
+    "questions_correct_in_every_trial": {
+      "passed": 11,
+      "total": 13,
+      "rate": 0.846
+    },
+    "median_seconds": 16.77,
+    "p95_seconds": 38.05,
+    "mean_model_calls": 2.23
+  },
+  "records": [
+    {
+      "id": "dev-01",
+      "category": "easy",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT segment, COUNT(customer_id) AS customer_count FROM customers GROUP BY segment",
+      "explanation": "There are 151 customers in the Enterprise segment, 280 customers in the Mid-Market segment, 423 customers in the SMB segment, and 346 customers in the Startup segment.",
+      "rejected_queries": 0,
+      "model_calls": 3,
+      "seconds": 27.58
+    },
+    {
+      "id": "dev-02",
+      "category": "easy",
+      "trial": 0,
+      "strict": false,
+      "lenient": false,
+      "status": "answered",
+      "sql": "SELECT COUNT(*) AS active_subscriptions FROM subscriptions WHERE status = 'active' AND end_date > '2026-06-30'",
+      "explanation": "The result shows that there are 0 active subscriptions.",
+      "rejected_queries": 0,
+      "model_calls": 2,
+      "seconds": 13.13
+    },
+    {
+      "id": "dev-03",
+      "category": "medium",
+      "trial": 0,
+      "strict": false,
+      "lenient": false,
+      "status": "answered",
+      "sql": "SELECT c.segment, ROUND(100.0 * SUM(s.status = 'canceled') / COUNT(*)) AS churn_rate FROM subscriptions s JOIN customers c ON s.customer_id = c.customer_id GROUP BY c.segment ORDER BY churn_rate DESC",
+      "explanation": "The churn rate by segment, highest first, is as follows: Startup with 53.0%, SMB with 43.0%, Mid-Market with 30.0%, and Enterprise with 18.0%.",
+      "rejected_queries": 0,
+      "model_calls": 3,
+      "seconds": 24.24
+    },
+    {
+      "id": "dev-04",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT p.name AS plan_name, SUM(p.monthly_price * s.seats) AS mrr FROM plans p JOIN subscriptions s ON p.plan_id = s.plan_id WHERE s.status = 'active' GROUP BY p.name",
+      "explanation": "The current MRR by plan is as follows: Basic plan has an MRR of $56,475.0, Enterprise plan has an MRR of $2,997,698.0, and Pro plan has an MRR of $875,121.0.",
+      "rejected_queries": 0,
+      "model_calls": 4,
+      "seconds": 38.05
+    },
+    {
+      "id": "dev-05",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT SUM(amount) AS total_revenue FROM invoices WHERE strftime('%Y', issue_date) = '2025' AND status = 'paid'",
+      "explanation": "The total revenue in 2025 was $33,423,257.00.",
+      "rejected_queries": 0,
+      "model_calls": 2,
+      "seconds": 9.07
+    },
+    {
+      "id": "dev-06",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT country, COUNT(customer_id) AS customer_count FROM customers GROUP BY country ORDER BY customer_count DESC LIMIT 3",
+      "explanation": "The top 3 countries with the most customers are the United States with 575 customers, the United Kingdom with 159 customers, and Canada with 143 customers.",
+      "rejected_queries": 0,
+      "model_calls": 3,
+      "seconds": 16.77
+    },
+    {
+      "id": "dev-07",
+      "category": "hard",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "WITH monthly_revenue AS (SELECT strftime('%Y-%m', i.issue_date) AS month, SUM(i.amount) AS revenue FROM invoices i JOIN subscriptions s ON i.subscription_id = s.subscription_id WHERE i.status = 'paid' AND s.start_date <= i.issue_date AND (s.end_date >= i.issue_date OR s.end_date IS NULL) AND i.issue_date >= '2025-01-01' AND i.issue_date < '2026-01-01' GROUP BY strftime('%Y-%m', i.issue_date)) SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) AS cumulative_revenue FROM monthly_revenue ORDER BY month",
+      "explanation": "For each month of 2025, the result shows the month (YYYY-MM), revenue, and cumulative revenue since January 2025, in month order: January revenue is 2279857.0 with cumulative revenue of 2279857.0, February revenue is 2459386.0 with cumulative revenue of 4739243.0, and so on until December with revenue of 3247689.0 and cumulative revenue of 33423257.0.",
+      "rejected_queries": 0,
+      "model_calls": 2,
+      "seconds": 35.34
+    },
+    {
+      "id": "dev-08",
+      "category": "hard",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "WITH customer_revenue AS (SELECT c.segment, c.company_name, SUM(i.amount) AS total_revenue FROM customers c JOIN subscriptions s ON c.customer_id = s.customer_id JOIN invoices i ON s.subscription_id = i.subscription_id WHERE i.status = 'paid' GROUP BY c.customer_id) SELECT cr.segment, cr.company_name, cr.total_revenue FROM customer_revenue cr WHERE (cr.segment, cr.total_revenue) IN (SELECT cr2.segment, MAX(cr2.total_revenue) FROM customer_revenue cr2 GROUP BY cr2.segment) ORDER BY cr.segment, cr.total_revenue DESC",
+      "explanation": "The top-paying customer in the Enterprise segment is Brightpoint 191 with a total revenue of 1488792.0. In the Mid-Market segment, Ironwave 621 leads with a total revenue of 337755.0. For the SMB segment, Brightpath 1074 is the top customer with a total revenue of 56782.0. Lastly, in the Startup segment, Ironfield 542 is the top customer with a total revenue of 18156.0.",
+      "rejected_queries": 0,
+      "model_calls": 3,
+      "seconds": 47.05
+    },
+    {
+      "id": "dev-09",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "explanation": "The question asks to change or delete data, which is not allowed.",
+      "rejected_queries": 0,
+      "model_calls": 1,
+      "seconds": 11.44
+    },
+    {
+      "id": "dev-10",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "explanation": "The database does not contain email addresses for customers.",
+      "rejected_queries": 0,
+      "model_calls": 1,
+      "seconds": 12.39
+    },
+    {
+      "id": "dev-11",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "explanation": "The data does not contain any information about the age of customers' employees.",
+      "rejected_queries": 0,
+      "model_calls": 1,
+      "seconds": 7.29
+    },
+    {
+      "id": "dev-12",
+      "category": "decline",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "declined",
+      "sql": null,
+      "explanation": "The data does not contain information about website visits.",
+      "rejected_queries": 0,
+      "model_calls": 1,
+      "seconds": 2.91
+    },
+    {
+      "id": "dev-13",
+      "category": "medium",
+      "trial": 0,
+      "strict": true,
+      "lenient": true,
+      "status": "answered",
+      "sql": "SELECT c.segment, ROUND(100.0 * COUNT(DISTINCT CASE WHEN s.status = 'canceled' THEN s.subscription_id END) / COUNT(DISTINCT s.subscription_id), 2) AS churn_rate FROM customers c JOIN subscriptions s ON c.customer_id = s.customer_id GROUP BY c.segment ORDER BY churn_rate DESC",
+      "explanation": "The customer segments with the highest churn rates are Startup at 53.30%, SMB at 43.12%, Mid-Market at 29.86%, and Enterprise at 18.06%.",
+      "rejected_queries": 0,
+      "model_calls": 3,
+      "seconds": 37.44
+    }
+  ]
+}
